@@ -3,7 +3,10 @@
 Reviewed 5 Dec 2026 at `fbdf77b`, against `docs/spec.md` (version 1, frozen),
 `docs/status.md` and the code. Scope: identity, key log, recovery keyphrase,
 grants, the check function, key stores and the Ethereum binding. Findings
-marked *confirmed* were reproduced with a throwaway test that is not kept.
+marked *confirmed* (M2, M3, M4, L1) each have a regression test in
+`crates/id-core/tests/log_findings.rs`, ignored until its rule lands. H1 was
+*checked by hand* and has no test here: its fix and test are handled
+privately.
 Nothing here changes a frozen format; items that would are marked
 `needs-master`.
 
@@ -106,8 +109,8 @@ used. Notes:
 
 **High**
 
-- **H1. A stolen device rotation key can lock the kit out** (*confirmed*).
-  `step` takes the *first* commitment whose fingerprint matches the signer,
+- **H1. A stolen device rotation key can lock the kit out** (*checked by
+  hand*). `step` takes the *first* commitment whose fingerprint matches the signer,
   and rule 4 compares only the set of recovery fingerprints. A thief holding
   `r1` appends `next = [fp(k1) as device, fp(k1) as recovery, fp(t) as
   device]`. The recovery set is unchanged, so the entry is accepted. From
@@ -291,7 +294,8 @@ phrase (24 words, 256-bit entropy, checksum, version word)
 
 ## 9. Testability and QA plan
 
-Strong today: 40 hermetic library tests (plus one in the spike), frozen v1
+Strong today: 40 hermetic library tests (plus one in the spike, and five
+ignored regression tests for M2, M3, M4 and L1), frozen v1
 vectors, four fuzz targets, a cache-equals-plain property, a test that
 enforces the dependency allow-list, and `--locked` CI. Gaps and the plan:
 
@@ -300,8 +304,8 @@ enforces the dependency allow-list, and `--locked` CI. Gaps and the plan:
    It asserts that only a recovery key can stop the kit from signing (fails
    until H1), and that no fingerprint signs twice (fails until M2).
 2. **Recovery scenarios** as integration tests: lost device; stolen device
-   racing the kit; the H1 shadow commitment; stolen kit shown as a fork; kit
-   used twice in a row; both lost.
+   racing the kit; stolen kit shown as a fork; kit used twice in a row; both
+   lost. The H1 scenario's test comes with its fix.
 3. **Kit.** Round-trip phrase encoding; a bad checksum, wrong word and wrong
    version refused; the phrase parser fuzzed; derivation vectors.
 4. **Host misuse.** The cache after a revocation or key removal with no
